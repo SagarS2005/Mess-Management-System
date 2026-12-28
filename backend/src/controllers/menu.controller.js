@@ -89,6 +89,57 @@ export const getMenuByDate = asyncHandler(async (req, res) => {
     return res.status(200).json(new apiResponse(200, formatted, "Menu fetched successfully"));
 });
 
+// 2b. Clear a daily menu's dishes without removing linked attendance or wastage records (MANAGER)
+export const clearMenu = asyncHandler(async (req, res) => {
+    const date = req.query.date || req.body?.date;
+    const mealType = req.query.mealType || req.body?.mealType;
+    const specialsOnly = String(req.query.specialsOnly ?? req.body?.specialsOnly ?? "false") === "true";
+
+    if (!isValidDateStr(date)) throw new apiError(400, "date must be in YYYY-MM-DD format");
+    if (!MEAL_TYPES.includes(mealType)) {
+        throw new apiError(400, `mealType must be one of ${MEAL_TYPES.join(", ")}`);
+    }
+
+    const menu = await prisma.menu.findUnique({
+        where: { date_mealType: { date: toDateOnly(date), mealType } },
+        include: { items: { select: { id: true, isSpecial: true } } }
+    });
+
+    if (!menu) {
+        return res.status(200).json(new apiResponse(200, { removedCount: 0, specialsOnly }, "No menu to clear"));
+    }
+
+    const where = specialsOnly ? { menuId: menu.id, isSpecial: true } : { menuId: menu.id };
+    const result = await prisma.menuItem.deleteMany({ where });
+
+    if (!specialsOnly) {
+        await prisma.menu.update({
+            where: { id: menu.id },
+            data: { title: null, description: null }
+        });
+    }
+
+    const message = specialsOnly
+        ? result.count > 0
+            ? `Removed ${result.count} special dish${result.count === 1 ? "" : "es"}`
+            : "No special dishes to remove"
+        : "Menu cleared successfully";
+
+    return res.status(200).json(new apiResponse(200, { removedCount: result.count, specialsOnly }, message));
+});
+
+// 2c. Remove a single dish (regular or special) from a daily menu (MANAGER)
+export const removeMenuItem = asyncHandler(async (req, res) => {
+    const itemId = parseId(req.params.itemId, "itemId");
+
+    const existing = await prisma.menuItem.findUnique({ where: { id: itemId } });
+    if (!existing) throw new apiError(404, "Menu dish not found");
+
+    await prisma.menuItem.delete({ where: { id: itemId } });
+
+    return res.status(200).json(new apiResponse(200, { id: itemId, menuId: existing.menuId }, "Dish removed successfully"));
+});
+
 // 3. Rate a dish (STUDENT)
 export const rateDish = asyncHandler(async (req, res) => {
     const menuItemId = parseId(req.body.menuItemId, "menuItemId");
@@ -210,4 +261,31 @@ export const castVote = asyncHandler(async (req, res) => {
     });
 
     return res.status(200).json(new apiResponse(200, vote, "Vote recorded successfully"));
+});
+
+// 7. Close a poll without deleting its history or votes (MANAGER)
+export const closePoll = asyncHandler(async (req, res) => {
+    const pollId = parseId(req.params.pollId, "pollId");
+
+    const existing = await prisma.weeklySpecialPoll.findUnique({ where: { id: pollId } });
+    if (!existing) throw new apiError(404, "Poll not found");
+
+    const poll = await prisma.weeklySpecialPoll.update({
+        where: { id: pollId },
+        data: { isActive: false }
+    });
+
+    return res.status(200).json(new apiResponse(200, poll, "Poll closed successfully"));
+});
+
+// 8. Permanently delete a poll; cascades to PollOption and PollVote (MANAGER)
+export const deletePoll = asyncHandler(async (req, res) => {
+    const pollId = parseId(req.params.pollId, "pollId");
+
+    const existing = await prisma.weeklySpecialPoll.findUnique({ where: { id: pollId } });
+    if (!existing) throw new apiError(404, "Poll not found");
+
+    await prisma.weeklySpecialPoll.delete({ where: { id: pollId } });
+
+    return res.status(200).json(new apiResponse(200, { id: pollId }, "Poll deleted successfully"));
 });

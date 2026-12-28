@@ -55,7 +55,7 @@ function DishRow({ item, onRate }) {
               <span className={`size-1.5 rounded-full ${isNonVeg ? "bg-danger" : "bg-brand"}`} />
             </span>
             <span className="font-semibold leading-snug text-ink">{item.name}</span>
-            {item.isSpecial && <Badge tone="warn">Chef's pick</Badge>}
+            {item.isSpecial && <Badge tone="warn">Special</Badge>}
           </div>
           <p className="mt-1 pl-6 text-xs text-muted">
             {[
@@ -305,10 +305,10 @@ export default function Today() {
                   {/* Scrollable Fixed-Height Menu Body */}
                   <div className="menu-scroll flex-1 min-h-0 overflow-y-auto px-5 py-3">
                     <div className="mb-1.5 flex items-center justify-between">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                      <p className="text-xs font-medium text-muted">
                         Menu
                       </p>
-                      <span className="text-[11px] text-muted">
+                      <span className="text-xs text-muted tabular-nums">
                         {regularItems.length > 0
                           ? `${regularItems.length} dish${regularItems.length > 1 ? "es" : ""}`
                           : "Unpublished"}

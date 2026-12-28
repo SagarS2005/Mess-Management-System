@@ -5,47 +5,52 @@
 /* Design tokens: components use these names, so light/dark is decided in one place. */
 :root {
   color-scheme: light;
-  --bg: #f4f7f6;
+  --bg: #f2f5f3;
   --surface: #ffffff;
-  --subtle: #edf2f1;
-  --line: #d8e1df;
-  --field: #8b9a98;
-  --ink: #0f201f;
-  --muted: #506260;
+  --subtle: #e8eeeb;
+  --line: #d4ddd9;
+  --field: #83948f;
+  --ink: #10201d;
+  --muted: #4a5d59;
   --brand: #0f766e;
-  --brand-hover: #0d5e58;
+  --brand-hover: #0b5d56;
   --on-brand: #ffffff;
-  --brand-soft: #dff3f0;
-  --brand-ink: #0b5a53;
-  --warn-soft: #fef3dc;
-  --warn-ink: #8a4b08;
+  --brand-soft: #dff2ee;
+  --brand-ink: #0a544d;
+  --warn-soft: #fef2d6;
+  --warn-ink: #854d0e;
+  --warn-border: #e7c67e;
   --danger: #b91c1c;
-  --danger-soft: #fee8e8;
+  --danger-soft: #fdecec;
   --chart-used: #0f766e;
   --chart-waste: #d97706;
-  --shadow-card: 0 1px 2px rgb(15 32 31 / 0.04), 0 4px 12px rgb(15 32 31 / 0.03);
+  --shadow-card: 0 1px 2px rgb(16 32 29 / 0.04), 0 6px 18px -6px rgb(16 32 29 / 0.06);
+  --shadow-dialog: 0 24px 60px -16px rgb(16 32 29 / 0.28), 0 4px 14px rgb(16 32 29 / 0.08);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 .dark {
   color-scheme: dark;
-  --bg: #0a1110;
-  --surface: #121c1b;
-  --subtle: #192625;
-  --line: #253432;
-  --field: #5f7270;
-  --ink: #eaf1f0;
-  --muted: #98aba9;
+  --bg: #0b1210;
+  --surface: #121c1a;
+  --subtle: #192623;
+  --line: #253632;
+  --field: #5e736e;
+  --ink: #ecf2f0;
+  --muted: #98ada8;
   --brand: #2dd4bf;
   --brand-hover: #5eead4;
-  --on-brand: #04201d;
-  --brand-soft: #103732;
+  --on-brand: #04201c;
+  --brand-soft: #103832;
   --brand-ink: #7ee8da;
-  --warn-soft: #38280b;
+  --warn-soft: #362709;
   --warn-ink: #fcd34d;
+  --warn-border: #664a12;
   --danger: #f87171;
   --danger-soft: #3a1717;
   --chart-used: #2dd4bf;
   --chart-waste: #f59e0b;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 18px rgb(0 0 0 / 0.2);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.28), 0 8px 22px -6px rgb(0 0 0 / 0.3);
+  --shadow-dialog: 0 28px 64px -16px rgb(0 0 0 / 0.65), 0 4px 16px rgb(0 0 0 / 0.35);
 }
 
 @theme inline {
@@ -64,21 +69,61 @@
   --color-brand-ink: var(--brand-ink);
   --color-warn-soft: var(--warn-soft);
   --color-warn-ink: var(--warn-ink);
+  --color-warn-border: var(--warn-border);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 }
 
 @layer base {
-  body { @apply bg-bg text-ink font-sans antialiased; }
+  html {
+    scrollbar-color: var(--line) transparent;
+    scrollbar-width: thin;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    caret-color: var(--brand);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   button:not(:disabled), summary, label[for], input[type="radio"], input[type="checkbox"] { cursor: pointer; }
-  dialog { margin: auto; }
-  dialog::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(2px); }
+  dialog {
+    margin: auto;
+    box-shadow: var(--shadow-dialog);
+  }
+  dialog[open] {
+    animation: dialog-in 220ms var(--ease-out-expo);
+  }
+  dialog::backdrop {
+    background: rgb(10 18 16 / 0.56);
+    backdrop-filter: blur(3px);
+  }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @layer components {
   .input {
-    @apply min-h-11 w-full rounded-xl border border-field/60 bg-surface px-3.5 py-2 text-base text-ink placeholder:text-muted transition-colors focus:border-brand sm:text-sm;
+    @apply min-h-11 w-full rounded-xl border border-field/60 bg-surface px-3.5 py-2 text-base text-ink placeholder:text-muted/80 transition-colors focus:border-brand sm:text-sm;
+  }
+  .toast-enter {
+    animation: toast-in 200ms var(--ease-out-expo);
   }
   .menu-scroll {
     scrollbar-width: thin;

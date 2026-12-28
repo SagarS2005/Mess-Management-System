@@ -8,7 +8,8 @@ const VARIANTS = {
   primary: "bg-brand text-on-brand hover:bg-brand-hover shadow-xs",
   secondary: "border border-line bg-surface text-ink hover:bg-subtle hover:border-field/70",
   ghost: "text-muted hover:bg-subtle hover:text-ink",
-  danger: "border border-danger/60 text-danger hover:bg-danger-soft"
+  danger: "border border-danger/50 bg-surface text-danger hover:bg-danger-soft hover:border-danger/70",
+  dangerSolid: "bg-danger text-white hover:opacity-90 shadow-xs"
 };
 
 export function Button({ variant = "primary", busy = false, className, children, disabled, ...props }) {
@@ -54,10 +55,10 @@ export function Card({ title, description, action, className, children }) {
 
 export function PageHeader({ title, description, children }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">{title}</h1>
-        {description && <p className="mt-1 max-w-prose text-sm text-muted">{description}</p>}
+        <h1 className="text-2xl font-extrabold tracking-[-0.025em] sm:text-[1.875rem] sm:leading-tight">{title}</h1>
+        {description && <p className="mt-1.5 max-w-[65ch] text-sm text-muted">{description}</p>}
       </div>
       {children}
     </div>
@@ -113,14 +114,14 @@ export function Stat({ label, value, note, icon: Icon }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
+        <p className="text-[13px] font-medium text-muted">{label}</p>
         {Icon && (
           <span className="grid size-7 place-items-center rounded-lg bg-subtle text-muted">
             <Icon aria-hidden className="size-4" />
           </span>
         )}
       </div>
-      <p className="mt-1.5 text-2xl font-extrabold tabular-nums sm:text-3xl">{value ?? "–"}</p>
+      <p className="mt-2 text-2xl font-extrabold tracking-[-0.02em] tabular-nums sm:text-3xl">{value ?? "–"}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
     </div>
   );

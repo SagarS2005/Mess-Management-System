@@ -46,7 +46,7 @@ function getInitials(name = "") {
 /** Sidebar on desktop, bottom tab bar on phones. Each tab is a URL hash, so Back works. */
 export default function AppShell({ pages, activeId, children }) {
   const { user, logout } = useAuth();
-  const who = `${titleCase(user.role)}${user.roomNo ? ` · Room ${user.roomNo}` : ""}`;
+  const who = [titleCase(user.role), user.roomNo ? `Room ${user.roomNo}` : null].filter(Boolean).join(", ");
   const initials = getInitials(user.name);
 
   const links = (mobile) =>
@@ -59,7 +59,7 @@ export default function AppShell({ pages, activeId, children }) {
           aria-current={active ? "page" : undefined}
           className={
             mobile
-              ? `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-colors ${
+              ? `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-colors ${
                   active ? "font-bold text-brand-ink" : "font-medium text-muted hover:text-ink"
                 }`
               : `group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-all ${
@@ -94,8 +94,8 @@ export default function AppShell({ pages, activeId, children }) {
           <Brand />
         </div>
 
-        <p className="mt-7 mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
-          {titleCase(user.role)} Portal
+        <p className="mt-7 mb-2 px-3 text-xs font-medium text-muted">
+          {titleCase(user.role)} portal
         </p>
         <nav aria-label="Main" className="flex flex-col gap-1">{links(false)}</nav>
 

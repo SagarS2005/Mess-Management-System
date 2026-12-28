@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Award, Plus, Trash2, Vote } from "lucide-react";
+import { Award, Lock, Plus, Trash2, Vote } from "lucide-react";
 import api from "../../api/client";
 import { useApi } from "../../api/useApi";
 import { useToast } from "../../context/ToastContext";
@@ -53,8 +53,39 @@ function NewPoll({ onClose, onCreated }) {
 }
 
 export default function Poll() {
+  const toast = useToast();
   const poll = useApi("/menu/poll/active");
   const [creating, setCreating] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [busy, setBusy] = useState(null); // "close" | "delete" | null
+
+  const closeActivePoll = async (data) => {
+    setBusy("close");
+    try {
+      await api.patch(`/menu/poll/${data.id}/close`);
+      toast.success("Poll closed. Voting has stopped.");
+      await poll.reload();
+    } catch (err) {
+      toast.failure(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const deleteActivePoll = async () => {
+    if (!confirmDelete) return;
+    setBusy("delete");
+    try {
+      await api.delete(`/menu/poll/${confirmDelete.id}`);
+      toast.success("Poll and all its votes were deleted.");
+      setConfirmDelete(null);
+      await poll.reload();
+    } catch (err) {
+      toast.failure(err);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <div className="max-w-2xl">
@@ -74,7 +105,7 @@ export default function Poll() {
                 {data.options.map((o) => {
                   const leading = topVotes > 0 && o.voteCount === topVotes;
                   return (
-                    <li key={o.id} className={`rounded-xl border p-3.5 ${leading ? "border-warn-ink/30 bg-warn-soft/30" : "border-line bg-subtle/30"}`}>
+                    <li key={o.id} className={`rounded-xl border p-3.5 ${leading ? "border-[var(--warn-border)] bg-warn-soft/30" : "border-line bg-subtle/30"}`}>
                       <div className="flex justify-between gap-3 text-sm">
                         <span className="flex flex-wrap items-center gap-2 font-semibold">
                           {o.dishName}
@@ -91,11 +122,49 @@ export default function Poll() {
                   );
                 })}
               </ol>
+
+              <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+                <Button
+                  variant="secondary"
+                  className="min-h-9 px-3 text-xs"
+                  busy={busy === "close"}
+                  disabled={Boolean(busy)}
+                  onClick={() => closeActivePoll(data)}
+                >
+                  <Lock aria-hidden className="size-3.5" /> Close poll
+                </Button>
+                <Button
+                  variant="danger"
+                  className="min-h-9 px-3 text-xs"
+                  disabled={Boolean(busy)}
+                  onClick={() => setConfirmDelete(data)}
+                >
+                  <Trash2 aria-hidden className="size-3.5" /> Delete poll
+                </Button>
+              </div>
             </Card>
           );
         }}
       </Query>
       {creating && <NewPoll onClose={() => setCreating(false)} onCreated={poll.reload} />}
+      {confirmDelete && (
+        <Dialog title="Delete poll?" onClose={() => setConfirmDelete(null)}>
+          <p className="text-sm leading-relaxed text-muted">
+            This permanently deletes <strong className="text-ink">{confirmDelete.title}</strong>, its{" "}
+            <strong className="text-ink">{confirmDelete.options.length} options</strong>, and all{" "}
+            <strong className="text-ink">{confirmDelete.totalVotes} vote{confirmDelete.totalVotes === 1 ? "" : "s"}</strong>.
+            If you just want to stop voting and keep the record, use <strong className="text-ink">Close poll</strong> instead.
+          </p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button variant="secondary" disabled={busy === "delete"} onClick={() => setConfirmDelete(null)}>
+              Cancel
+            </Button>
+            <Button variant="dangerSolid" busy={busy === "delete"} onClick={deleteActivePoll}>
+              <Trash2 aria-hidden className="size-4" /> Delete poll
+            </Button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function ToastProvider({ children }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-20 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-6 md:bottom-6 md:items-end">
         {toasts.map((t) => (
-          <div key={t.id} role={t.type === "error" ? "alert" : "status"} className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg">
+          <div key={t.id} role={t.type === "error" ? "alert" : "status"} className="toast-enter pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg">
             {t.type === "success" ? <CircleCheck aria-hidden className="mt-2.5 size-5 shrink-0 text-brand" /> : <CircleAlert aria-hidden className="mt-2.5 size-5 shrink-0 text-danger" />}
             <p className="flex-1 py-2.5">{t.message}</p>
             <button onClick={() => dismiss(t.id)} aria-label="Dismiss" className="grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-subtle">
