@@ -18,8 +18,8 @@ cd backend
 npm install
 npm run dev
 ```
-* **Backend URL**: `http://localhost:5000`
-* **Health Check**: `http://localhost:5000/api/health`
+* **Backend URL**: `http://localhost:8000`
+* **Health Check**: `http://localhost:8000/api/health`
 
 ---
 
