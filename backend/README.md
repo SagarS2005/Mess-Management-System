@@ -48,7 +48,7 @@ The platform includes full **Razorpay** payment gateway integration for monthly 
 
 ## 🔑 Demo Test Accounts
 
-The database has been seeded with ready-to-test accounts for each role (Password: `password123` for all):
+The database has been seeded with ready-to-test accounts for each role (Password: `Role@123` for all):
 
 | Role | Email | Password | Access / Capabilities |
 | :--- | :--- | :--- | :--- |
