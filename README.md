@@ -52,10 +52,11 @@ The database has been seeded with ready-to-test accounts for each role (Password
 
 | Role | Email | Password | Access / Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Student** | `student@demo.college.edu` | `password123` | View menu & calories, Opt-in/out, Show Contactless QR Badge, Rate dishes, Vote in Sunday Special Poll, File complaints with photo proof, **Pay monthly bill via Razorpay (UPI/Card)**, and download PDF invoice. |
-| **Mess Manager** | `manager@demo.college.edu` | `password123` | Counter QR Check-In Terminal (with anti-duplication alert), Live Headcount & Expected diners, Setup daily menus, Food Wastage logger & AI Demand Forecasting. |
-| **Warden** | `warden@demo.college.edu` | `password123` | Review student complaints with photo evidence, update resolution status (`IN_PROGRESS`, `RESOLVED`), approve/reject student leave requests. |
-| **Accounts** | `accounts@demo.college.edu` | `password123` | Execute monthly billing run (`Total Meals × Rates - Leave Rebates`), review student ledgers, download PDF Invoices. |
+| **Student** | `student@mess.edu` | `Student@123` | View menu & calories, Opt-in/out, Show Contactless QR Badge, Rate dishes, Vote in Sunday Special Poll, File complaints with photo proof, **Pay monthly bill via Razorpay (UPI/Card)**, and download PDF invoice. |
+| **Mess Manager** | `manager@mess.edu` | `Manager@123` | Counter QR Check-In Terminal (with anti-duplication alert), Live Headcount & Expected diners, Setup daily menus, Food Wastage logger & AI Demand Forecasting. |
+| **Warden** | `warden@mess.edu` | `Warden@123` | Review student complaints with photo evidence, update resolution status (`IN_PROGRESS`, `RESOLVED`), approve/reject student leave requests. |
+| **Accounts** | `accounts@mess.edu` | `Accounts@123` | Execute monthly billing run (`Total Meals × Rates - Leave Rebates`), review student ledgers, download PDF Invoices. |
+
 
 *(You can also register new accounts anytime via the "Register" tab on the frontend!)*
 
