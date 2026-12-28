@@ -1,7 +1,11 @@
 import axios from "axios";
 
+const baseURL = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL.replace(/\/+$/, "")}/api/v1`
+  : "/api/v1";
+
 // No default Content-Type: axios picks JSON or multipart from the body it is given.
-const api = axios.create({ baseURL: "/api/v1", withCredentials: true });
+const api = axios.create({ baseURL, withCredentials: true });
 
 export const TOKEN_KEY = "mess_token";
 export const SESSION_EXPIRED = "mess:session-expired";
