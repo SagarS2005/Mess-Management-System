@@ -1,66 +1,47 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import api from "../api/client";
+/* oxlint-disable react/only-export-components */
+import { createContext, useContext, useEffect, useState } from "react";
+import api, { SESSION_EXPIRED, TOKEN_KEY } from "../api/client";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    const checkAuth = async () => {
-        try {
-            const res = await api.get("/auth/me");
-            if (res.data?.success) {
-                setUser(res.data.data);
-            }
-        } catch (err) {
-            localStorage.removeItem("mess_token");
-            setUser(null);
-        } finally {
-            setLoading(false);
-        }
-    };
+  useEffect(() => {
+    const expire = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED, expire);
+    api
+      .get("/auth/me")
+      .then((res) => setUser(res.data.data))
+      .catch(expire)
+      .finally(() => setLoading(false));
+    return () => window.removeEventListener(SESSION_EXPIRED, expire);
+  }, []);
 
-    useEffect(() => {
-        checkAuth();
-    }, []);
+  const authenticate = async (path, body) => {
+    const { data } = await api.post(path, body);
+    if (data.data.token) localStorage.setItem(TOKEN_KEY, data.data.token);
+    window.location.hash = "";
+    setUser(data.data.user);
+  };
 
-    const login = async (email, password) => {
-        const res = await api.post("/auth/login", { email, password });
-        if (res.data?.success) {
-            if (res.data.data?.token) {
-                localStorage.setItem("mess_token", res.data.data.token);
-            }
-            setUser(res.data.data.user);
-            return res.data;
-        }
-    };
+  const value = {
+    user,
+    loading,
+    login: (body) => authenticate("/auth/login", body),
+    register: (body) => authenticate("/auth/register", body),
+    logout: async () => {
+      try {
+        await api.post("/auth/logout");
+      } finally {
+        localStorage.removeItem(TOKEN_KEY);
+        setUser(null);
+      }
+    }
+  };
 
-    const register = async (userData) => {
-        const res = await api.post("/auth/register", userData);
-        if (res.data?.success) {
-            if (res.data.data?.token) {
-                localStorage.setItem("mess_token", res.data.data.token);
-            }
-            setUser(res.data.data.user);
-            return res.data;
-        }
-    };
-
-    const logout = async () => {
-        try {
-            await api.post("/auth/logout");
-        } finally {
-            localStorage.removeItem("mess_token");
-            setUser(null);
-        }
-    };
-
-    return (
-        <AuthContext.Provider value={{ user, setUser, login, register, logout, loading, checkAuth }}>
-            {children}
-        </AuthContext.Provider>
-    );
-};
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
 
 export const useAuth = () => useContext(AuthContext);

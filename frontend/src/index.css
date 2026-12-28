@@ -2,8 +2,100 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Design tokens: components use these names, so light/dark is decided in one place. */
+:root {
+  color-scheme: light;
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --subtle: #edf2f1;
+  --line: #d8e1df;
+  --field: #8b9a98;
+  --ink: #0f201f;
+  --muted: #506260;
+  --brand: #0f766e;
+  --brand-hover: #0d5e58;
+  --on-brand: #ffffff;
+  --brand-soft: #dff3f0;
+  --brand-ink: #0b5a53;
+  --warn-soft: #fef3dc;
+  --warn-ink: #8a4b08;
+  --danger: #b91c1c;
+  --danger-soft: #fee8e8;
+  --chart-used: #0f766e;
+  --chart-waste: #d97706;
+  --shadow-card: 0 1px 2px rgb(15 32 31 / 0.04), 0 4px 12px rgb(15 32 31 / 0.03);
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0a1110;
+  --surface: #121c1b;
+  --subtle: #192625;
+  --line: #253432;
+  --field: #5f7270;
+  --ink: #eaf1f0;
+  --muted: #98aba9;
+  --brand: #2dd4bf;
+  --brand-hover: #5eead4;
+  --on-brand: #04201d;
+  --brand-soft: #103732;
+  --brand-ink: #7ee8da;
+  --warn-soft: #38280b;
+  --warn-ink: #fcd34d;
+  --danger: #f87171;
+  --danger-soft: #3a1717;
+  --chart-used: #2dd4bf;
+  --chart-waste: #f59e0b;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 18px rgb(0 0 0 / 0.2);
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
 @layer base {
-  body {
-    @apply bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased font-sans transition-colors duration-200;
+  body { @apply bg-bg text-ink font-sans antialiased; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  button:not(:disabled), summary, label[for], input[type="radio"], input[type="checkbox"] { cursor: pointer; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(2px); }
+}
+
+@layer components {
+  .input {
+    @apply min-h-11 w-full rounded-xl border border-field/60 bg-surface px-3.5 py-2 text-base text-ink placeholder:text-muted transition-colors focus:border-brand sm:text-sm;
   }
+  .menu-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .menu-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .menu-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .menu-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--line);
+    border-radius: 9999px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

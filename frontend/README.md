@@ -1,16 +1,23 @@
-# React + Vite
+# SmartMess frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite + Tailwind v4 client for the mess management API.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev     # http://localhost:5173, expects the backend on :5000
+npm run build
+npm run lint
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Layout
 
-## React Compiler
+| Folder | Holds |
+| --- | --- |
+| `src/api` | axios client and the `useApi` GET hook |
+| `src/context` | auth, theme, toast messages |
+| `src/components` | shared UI (`ui.jsx`), app shell, scanner, bill table |
+| `src/pages` | one file per screen; `App.jsx` maps roles to pages |
+| `src/lib` | meal schedule, rates, formatting |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+`src/lib/meals.js` copies the cutoff times and rates from the backend controllers. Change both together.
+Colours are tokens in `src/index.css`; dark mode only redefines the tokens.
