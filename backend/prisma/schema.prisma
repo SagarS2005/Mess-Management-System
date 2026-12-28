@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                Int               @id @default(autoincrement())
+  name              String
+  email             String            @unique
+  passwordHash      String
+  role              Role              @default(STUDENT)
+  roomNo            String?
+  dietaryPreference DietaryPreference @default(REGULAR)
+  qrToken           String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  attendances       MealAttendance[]
+  bills             Bill[]
+  complaints        Complaint[]
+  ratings           DishRating[]
+  votes             PollVote[]
+  leaveRequests     LeaveRequest[]
+}
+
+model Menu {
+  id          Int            @id @default(autoincrement())
+  date        DateTime       @db.Date
+  mealType    MealType
+  title       String?
+  description String?
+  items       MenuItem[]
+  wastage     FoodWastage?
+  attendances MealAttendance[]
+
+  @@unique([date, mealType])
+}
+
+model MenuItem {
+  id          Int          @id @default(autoincrement())
+  menuId      Int
+  menu        Menu         @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  name        String
+  category    DishCategory @default(VEG)
+  calories    Int?
+  allergens   String[]
+  isSpecial   Boolean      @default(false)
+  ratings     DishRating[]
+}
+
+model MealAttendance {
+  id          Int              @id @default(autoincrement())
+  userId      Int
+  user        User             @relation(fields: [userId], references: [id])
+  menuId      Int?
+  menu        Menu?            @relation(fields: [menuId], references: [id])
+  date        DateTime         @db.Date
+  mealType    MealType
+  status      AttendanceStatus @default(OPTED_IN)
+  checkedInAt DateTime?
+  verifiedBy  String?
+
+  @@unique([userId, date, mealType])
+}
+
+model MealRate {
+  id       Int      @id @default(autoincrement())
+  mealType MealType @unique
+  price    Decimal  @db.Decimal(8, 2)
+}
+
+model Bill {
+  id                Int        @id @default(autoincrement())
+  userId            Int
+  user              User       @relation(fields: [userId], references: [id])
+  month             Int
+  year              Int
+  mealsCount        Int
+  amount            Decimal    @db.Decimal(10, 2)
+  rebate            Decimal    @default(0) @db.Decimal(10, 2)
+  totalDue          Decimal    @db.Decimal(10, 2)
+  status            BillStatus @default(PENDING)
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  paidAt            DateTime?
+  createdAt         DateTime   @default(now())
+
+  @@unique([userId, month, year])
+}
+
+model LeaveRequest {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date
+  reason      String
+  status      LeaveStatus @default(PENDING)
+  approvedBy  String?
+  createdAt   DateTime    @default(now())
+}
+
+model Complaint {
+  id           Int               @id @default(autoincrement())
+  userId       Int
+  user         User              @relation(fields: [userId], references: [id])
+  category     ComplaintCategory
+  title        String
+  description  String
+  photoUrl     String?
+  status       ComplaintStatus   @default(PENDING)
+  wardenRemark String?
+  resolvedAt   DateTime?
+  createdAt    DateTime          @default(now())
+}
+
+model DishRating {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  menuItemId Int
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  rating     Int      // 1 to 5
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, menuItemId])
+}
+
+model WeeklySpecialPoll {
+  id            Int          @id @default(autoincrement())
+  weekStartDate DateTime     @db.Date
+  title         String
+  description   String?
+  isActive      Boolean      @default(true)
+  options       PollOption[]
+  createdAt     DateTime     @default(now())
+}
+
+model PollOption {
+  id       Int               @id @default(autoincrement())
+  pollId   Int
+  poll     WeeklySpecialPoll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  dishName String
+  votes    PollVote[]
+}
+
+model PollVote {
+  id        Int        @id @default(autoincrement())
+  userId    Int
+  user      User       @relation(fields: [userId], references: [id])
+  optionId  Int
+  option    PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@unique([userId, optionId])
+}
+
+model FoodWastage {
+  id          Int      @id @default(autoincrement())
+  menuId      Int      @unique
+  menu        Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  mealType    MealType
+  preparedKg  Decimal  @db.Decimal(8, 2)
+  consumedKg  Decimal  @db.Decimal(8, 2)
+  wastedKg    Decimal  @db.Decimal(8, 2)
+  remarks     String?
+  recordedAt  DateTime @default(now())
+}
+
+enum Role {
+  STUDENT
+  MANAGER
+  WARDEN
+  ACCOUNTS
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  SNACKS
+  DINNER
+}
+
+enum AttendanceStatus {
+  OPTED_IN
+  OPTED_OUT
+  ATTENDED
+}
+
+enum BillStatus {
+  PENDING
+  PAID
+}
+
+enum DietaryPreference {
+  REGULAR
+  VEGAN
+  JAIN
+}
+
+enum DishCategory {
+  VEG
+  NON_VEG
+  JAIN
+  VEGAN
+  BEVERAGE
+}
+
+enum ComplaintCategory {
+  HYGIENE
+  FOOD_QUALITY
+  SERVICE
+  TIMING
+  OTHER
+}
+
+enum ComplaintStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
