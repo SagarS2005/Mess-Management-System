@@ -4,27 +4,31 @@ import { useTheme } from "../context/ThemeContext";
 import { titleCase } from "../lib/format";
 import { Button } from "./ui";
 
-export function Brand() {
+export function Brand({ inverted = false }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="grid size-9 place-items-center rounded-xl bg-brand text-on-brand shadow-xs">
+      <span className="grid size-9 place-items-center rounded-lg bg-brand text-on-brand shadow-xs">
         <Utensils aria-hidden className="size-[18px]" />
       </span>
       <span className="leading-tight">
-        <span className="block text-[15px] font-extrabold tracking-tight">SmartMess</span>
-        <span className="block text-[11px] font-medium text-muted">Campus Dining</span>
+        <span className={`block font-display text-[16px] font-bold tracking-tight ${inverted ? "text-nav-ink" : "text-ink"}`}>
+          SmartMess
+        </span>
+        <span className={`block text-[11px] font-medium ${inverted ? "text-nav-muted" : "text-muted"}`}>
+          Campus Dining
+        </span>
       </span>
     </span>
   );
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ inverted = false }) {
   const { isDark, toggleTheme } = useTheme();
   const Icon = isDark ? Sun : Moon;
   return (
     <Button
       variant="ghost"
-      className="w-10 !px-0"
+      className={`w-10 !px-0 ${inverted ? "text-nav-muted hover:bg-nav-surface hover:text-nav-ink" : ""}`}
       onClick={toggleTheme}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       aria-label={isDark ? "Use light theme" : "Use dark theme"}
@@ -43,7 +47,7 @@ function getInitials(name = "") {
     .join("") || "U";
 }
 
-/** Sidebar on desktop, bottom tab bar on phones. Each tab is a URL hash, so Back works. */
+/** Signature midnight-indigo sidebar on desktop, matching top bar + tab rail on phones. */
 export default function AppShell({ pages, activeId, children }) {
   const { user, logout } = useAuth();
   const who = [titleCase(user.role), user.roomNo ? `Room ${user.roomNo}` : null].filter(Boolean).join(", ");
@@ -60,19 +64,26 @@ export default function AppShell({ pages, activeId, children }) {
           className={
             mobile
               ? `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-colors ${
-                  active ? "font-bold text-brand-ink" : "font-medium text-muted hover:text-ink"
+                  active ? "font-bold text-brand" : "font-medium text-muted hover:text-ink"
                 }`
-              : `group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-all ${
+              : `group relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-all ${
                   active
-                    ? "bg-brand-soft font-bold text-brand-ink"
-                    : "font-medium text-muted hover:bg-subtle hover:text-ink"
+                    ? "bg-brand font-semibold text-on-brand shadow-xs"
+                    : "font-medium text-nav-muted hover:bg-nav-surface hover:text-nav-ink"
                 }`
           }
         >
           {active && mobile && (
-            <span aria-hidden className="absolute top-0 h-0.5 w-8 rounded-full bg-brand" />
+            <span aria-hidden className="absolute top-0 h-0.5 w-9 rounded-full bg-brand" />
           )}
-          <Icon aria-hidden className={`size-[18px] ${active ? "text-brand-ink" : "text-muted group-hover:text-ink"}`} />
+          <Icon
+            aria-hidden
+            className={`size-[18px] ${
+              mobile
+                ? active ? "text-brand" : "text-muted"
+                : active ? "text-on-brand" : "text-nav-muted group-hover:text-nav-ink"
+            }`}
+          />
           <span>{label}</span>
         </a>
       );
@@ -88,45 +99,54 @@ export default function AppShell({ pages, activeId, children }) {
         Skip to content
       </a>
 
-      {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-line bg-surface p-4 md:flex">
-        <div className="px-1 py-1">
-          <Brand />
+      {/* Signature Midnight Indigo Sidebar */}
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-nav-line bg-nav-bg p-4 text-nav-ink md:flex">
+        <div className="px-1 py-1.5">
+          <Brand inverted />
         </div>
 
-        <p className="mt-7 mb-2 px-3 text-xs font-medium text-muted">
+        <p className="mt-8 mb-2 px-3 text-xs font-medium text-nav-muted">
           {titleCase(user.role)} portal
         </p>
         <nav aria-label="Main" className="flex flex-col gap-1">{links(false)}</nav>
 
-        <div className="mt-auto rounded-2xl border border-line bg-subtle/60 p-3">
+        <div className="mt-auto rounded-xl border border-nav-line bg-nav-surface p-3">
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-on-brand"
+              className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-xs font-bold text-on-brand"
             >
               {initials}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{user.name}</p>
-              <p className="truncate text-xs text-muted">{who}</p>
+              <p className="truncate text-sm font-semibold text-nav-ink">{user.name}</p>
+              <p className="truncate text-xs text-nav-muted">{who}</p>
             </div>
           </div>
-          <div className="mt-3 flex gap-2">
-            <ThemeToggle />
-            <Button variant="secondary" className="flex-1 text-xs" onClick={logout}>
+          <div className="mt-3 flex gap-2 border-t border-nav-line pt-2.5">
+            <ThemeToggle inverted />
+            <Button
+              variant="ghost"
+              className="flex-1 text-xs text-nav-muted hover:bg-nav-bg hover:text-nav-ink"
+              onClick={logout}
+            >
               <LogOut aria-hidden className="size-3.5" /> Sign out
             </Button>
           </div>
         </div>
       </aside>
 
-      {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface/90 px-4 py-2.5 backdrop-blur-md md:hidden">
-        <Brand />
+      {/* Mobile Midnight Header */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-nav-line bg-nav-bg px-4 py-2.5 text-nav-ink md:hidden">
+        <Brand inverted />
         <div className="flex items-center gap-1">
-          <ThemeToggle />
-          <Button variant="ghost" className="w-10 !px-0" onClick={logout} aria-label="Sign out">
+          <ThemeToggle inverted />
+          <Button
+            variant="ghost"
+            className="w-10 !px-0 text-nav-muted hover:bg-nav-surface hover:text-nav-ink"
+            onClick={logout}
+            aria-label="Sign out"
+          >
             <LogOut aria-hidden className="size-[18px]" />
           </Button>
         </div>
@@ -135,7 +155,7 @@ export default function AppShell({ pages, activeId, children }) {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-6xl px-4 pt-6 pb-28 outline-none md:px-8 md:pt-8 md:pb-12"
+        className="mx-auto max-w-6xl px-4 pt-6 pb-28 outline-none md:px-9 md:pt-9 md:pb-12"
       >
         {children}
       </main>

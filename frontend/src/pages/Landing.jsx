@@ -1,14 +1,10 @@
 import { useState } from "react";
 import {
-  CalendarCheck,
   Coffee,
   Cookie,
   Eye,
   EyeOff,
   Moon,
-  QrCode,
-  Receipt,
-  Scale,
   Sun
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -17,11 +13,11 @@ import { Brand, ThemeToggle } from "../components/AppShell";
 import { Badge, Button, Dialog, Field } from "../components/ui";
 import { MEALS, useISTClock } from "../lib/meals";
 
-const FEATURES = [
-  [CalendarCheck, "Skip before the cutoff", "Opt in or out of any meal in one tap so the kitchen prepares the right quantity."],
-  [QrCode, "Contactless QR pass", "Scan once per meal at the counter. Expired or duplicate passes are blocked automatically."],
-  [Scale, "Zero-waste analytics", "Kitchen staff track live head-counts, demand forecasts, and leftover trends."],
-  [Receipt, "Fair monthly billing", "Bills count only attended meals and deduct warden-approved leave days."]
+const STEPS = [
+  ["01", "Skip before cutoff", "Opt in or out of any meal in one tap so the kitchen cooks the right quantity."],
+  ["02", "Scan at the counter", "Use your daily QR pass once per meal. Duplicate or expired codes are blocked."],
+  ["03", "Track what is left", "Staff log live head-counts, demand forecasts, and daily leftover trends."],
+  ["04", "Fair monthly billing", "Bills count attended meals and deduct warden-approved leave days automatically."]
 ];
 
 const MEAL_ICON = {
@@ -56,7 +52,7 @@ function AuthDialog({ mode: initialMode, onClose }) {
   return (
     <Dialog title={isLogin ? "Sign in" : "Create student account"} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{error}</p>}
         {!isLogin && (
           <Field label="Full name">{(id) => <input id={id} className="input" required minLength={2} autoComplete="name" placeholder="e.g. Aarav Sharma" {...bind("name")} />}</Field>
         )}
@@ -87,77 +83,102 @@ function AuthDialog({ mode: initialMode, onClose }) {
 
 export default function Landing() {
   const [auth, setAuth] = useState(null);
-  const { minutes } = useISTClock();
+  const { minutes, resetIn } = useISTClock();
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 md:px-8">
-      <header className="flex items-center justify-between py-5">
-        <Brand />
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Button variant="secondary" onClick={() => setAuth("login")}>Sign in</Button>
+    <div className="min-h-dvh flex flex-col">
+      {/* Bold Midnight Indigo Top Bar */}
+      <header className="border-b border-nav-line bg-nav-bg text-nav-ink">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
+          <Brand inverted />
+          <div className="flex items-center gap-2">
+            <ThemeToggle inverted />
+            <Button
+              variant="ghost"
+              className="text-nav-ink hover:bg-nav-surface hover:text-nav-ink"
+              onClick={() => setAuth("login")}
+            >
+              Sign in
+            </Button>
+            <Button className="hidden sm:inline-flex" onClick={() => setAuth("register")}>
+              Join hostel mess
+            </Button>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 py-8 sm:py-16">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-16 md:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
           <div>
-            <h1 className="text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-[3.35rem]">
+            <h1 className="font-display text-4xl leading-[1.04] font-extrabold tracking-[-0.03em] sm:text-[3.6rem]">
               Your hostel mess, without the queue or the guesswork.
             </h1>
-            <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-muted">
-              Check daily menus, skip or confirm meals in one tap, check in with a dynamic QR pass, and track transparent monthly billing with automatic leave rebates.
+            <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-muted">
+              Check daily menus, skip or confirm meals in one tap, scan in with a dynamic QR pass, and pay only for the meals you attend with automatic leave rebates.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button className="px-6" onClick={() => setAuth("register")}>
+              <Button className="min-h-11 px-6 text-[15px]" onClick={() => setAuth("register")}>
                 Create student account
               </Button>
-              <Button variant="secondary" className="px-5" onClick={() => setAuth("login")}>
+              <Button variant="secondary" className="min-h-11 px-5 text-[15px]" onClick={() => setAuth("login")}>
                 Staff and student sign in
               </Button>
             </div>
+            <p className="mt-6 text-xs text-muted tabular-nums">
+              Daily attendance resets in {resetIn} at 12:00 AM IST.
+            </p>
           </div>
 
+          {/* Signature Canteen Menu Board */}
           <section
-            aria-label="Daily meal schedule"
-            className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6"
+            aria-label="Daily dining schedule"
+            className="overflow-hidden rounded-2xl border border-nav-line bg-nav-bg text-nav-ink shadow-[var(--shadow-dialog)]"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-line pb-3.5">
+            <div className="flex items-center justify-between gap-2 border-b border-nav-line bg-nav-surface px-6 py-4">
               <div>
-                <h2 className="text-base font-bold tracking-tight">Daily meal schedule</h2>
-                <p className="mt-0.5 text-xs text-muted">Resets fresh at 12:00 AM IST</p>
+                <h2 className="font-display text-lg font-bold tracking-tight text-nav-ink">
+                  Today's dining board
+                </h2>
+                <p className="text-xs text-nav-muted">Serving windows and cutoff times</p>
               </div>
-              <Badge tone="neutral">IST</Badge>
+              <span className="rounded-md bg-brand px-2.5 py-1 text-xs font-bold text-on-brand">
+                IST
+              </span>
             </div>
-            <dl className="mt-1 divide-y divide-line">
+
+            <dl className="divide-y divide-nav-line px-6 py-2">
               {MEALS.map((m, i) => {
                 const Icon = MEAL_ICON[m.id];
                 const windowStart = i === 0 ? 7 * 60 + 30 : MEALS[i - 1].windowEnd;
                 const serving = minutes >= windowStart && minutes < m.windowEnd;
                 const ended = minutes >= m.windowEnd;
                 return (
-                  <div key={m.id} className="flex items-center justify-between gap-3 py-3.5">
-                    <dt className="flex items-center gap-3">
+                  <div key={m.id} className="flex items-center justify-between gap-3 py-4">
+                    <dt className="flex items-center gap-3.5">
                       <span
-                        className={`grid size-9 shrink-0 place-items-center rounded-xl ${
+                        className={`grid size-10 shrink-0 place-items-center rounded-lg ${
                           serving
                             ? "bg-brand text-on-brand"
-                            : "bg-brand-soft text-brand-ink"
+                            : "bg-nav-surface text-nav-muted"
                         }`}
                       >
                         <Icon aria-hidden className="size-4" />
                       </span>
                       <span>
-                        <span className="flex items-center gap-2 text-sm font-semibold">
+                        <span className="flex items-center gap-2 text-sm font-semibold text-nav-ink">
                           {m.label}
-                          {serving && <Badge tone="good" dot>Serving</Badge>}
+                          {serving && <Badge tone="brand" dot>Serving</Badge>}
                         </span>
-                        <span className="block text-xs text-muted">Served {m.window}</span>
+                        <span className="block text-xs text-nav-muted tabular-nums">
+                          {m.window}
+                        </span>
                       </span>
                     </dt>
                     <dd className="text-right">
-                      <span className="block text-xs text-muted">{ended ? "Closed" : "Cutoff"}</span>
-                      <span className={`text-sm font-bold tabular-nums ${ended ? "text-muted" : "text-ink"}`}>
+                      <span className="block text-[11px] text-nav-muted">
+                        {ended ? "Closed" : "Cutoff"}
+                      </span>
+                      <span className={`font-display text-base font-bold tabular-nums ${ended ? "text-nav-muted" : "text-nav-ink"}`}>
                         {m.closes}
                       </span>
                     </dd>
@@ -168,20 +189,25 @@ export default function Landing() {
           </section>
         </div>
 
-        <ul className="mt-16 grid gap-x-8 gap-y-8 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(([Icon, title, text]) => (
-            <li key={title}>
-              <Icon aria-hidden className="size-5 text-brand" />
-              <h2 className="mt-3 text-[15px] font-bold tracking-tight">{title}</h2>
+        {/* Ordered 4-step meal lifecycle strip */}
+        <ol className="mt-16 grid gap-8 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(([num, title, text]) => (
+            <li key={num}>
+              <span className="font-display text-2xl font-extrabold tabular-nums text-brand">
+                {num}
+              </span>
+              <h2 className="mt-2 font-display text-base font-bold tracking-tight">{title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </main>
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-5 text-xs text-muted">
-        <span>SmartMess Campus Dining</span>
-        <span>Contactless check-in, fair billing, zero waste</span>
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-muted md:px-8">
+          <span className="font-semibold text-ink">SmartMess Campus Dining</span>
+          <span>Contactless check-in, fair billing, zero waste</span>
+        </div>
       </footer>
       {auth && <AuthDialog mode={auth} onClose={() => setAuth(null)} />}
     </div>

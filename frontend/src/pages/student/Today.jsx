@@ -25,6 +25,13 @@ const MEAL_ICON = {
   DINNER: Moon
 };
 
+const MEAL_ACCENT = {
+  BREAKFAST: "bg-warn-soft text-warn-ink",
+  LUNCH: "bg-brand-soft text-brand-ink",
+  SNACKS: "bg-accent-soft text-accent-ink",
+  DINNER: "bg-nav-bg text-nav-ink"
+};
+
 const normalizeDish = (name = "") => name.trim().toLowerCase().replace(/\s+/g, " ");
 
 function formatMinsLeft(mins) {
@@ -48,11 +55,11 @@ function DishRow({ item, onRate }) {
             <span
               aria-hidden
               className={`grid size-4 shrink-0 place-items-center rounded-[4px] border ${
-                isNonVeg ? "border-danger" : "border-brand"
+                isNonVeg ? "border-danger" : "border-veg"
               }`}
               title={titleCase(item.category)}
             >
-              <span className={`size-1.5 rounded-full ${isNonVeg ? "bg-danger" : "bg-brand"}`} />
+              <span className={`size-1.5 rounded-full ${isNonVeg ? "bg-danger" : "bg-veg"}`} />
             </span>
             <span className="font-semibold leading-snug text-ink">{item.name}</span>
             {item.isSpecial && <Badge tone="warn">Special</Badge>}
@@ -262,7 +269,7 @@ export default function Today() {
                     skipped
                       ? "border-danger/40"
                       : confirmed || attended
-                      ? "border-brand/40"
+                      ? "border-accent/45"
                       : "border-line"
                   }`}
                 >
@@ -271,10 +278,8 @@ export default function Today() {
                     <div className="flex min-w-0 items-center gap-3">
                       <span
                         aria-hidden
-                        className={`grid size-10 shrink-0 place-items-center rounded-xl ${
-                          skipped
-                            ? "bg-danger-soft text-danger"
-                            : "bg-brand-soft text-brand-ink"
+                        className={`grid size-10 shrink-0 place-items-center rounded-lg ${
+                          skipped ? "bg-danger-soft text-danger" : MEAL_ACCENT[meal.id] ?? "bg-brand-soft text-brand-ink"
                         }`}
                       >
                         <Icon className="size-5" />
@@ -336,14 +341,14 @@ export default function Today() {
                   <div
                     className={`mt-auto shrink-0 border-t px-5 py-3.5 ${
                       attended
-                        ? "border-brand/25 bg-brand-soft/50"
+                        ? "border-accent/25 bg-accent-soft/55"
                         : skipped
                         ? "border-danger/25 bg-danger-soft/45"
                         : "border-line bg-subtle/50"
                     }`}
                   >
                     {attended ? (
-                      <div className="flex min-h-10 items-center justify-between gap-2 text-sm font-semibold text-brand-ink">
+                      <div className="flex min-h-10 items-center justify-between gap-2 text-sm font-semibold text-accent-ink">
                         <span className="inline-flex items-center gap-2">
                           <Check aria-hidden className="size-4 shrink-0" />
                           Checked in &amp; counted

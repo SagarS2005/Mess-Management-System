@@ -27,11 +27,11 @@ function DietMark({ category }) {
     <span
       aria-hidden
       className={`grid size-4 shrink-0 place-items-center rounded-[4px] border ${
-        isNonVeg ? "border-danger" : "border-brand"
+        isNonVeg ? "border-danger" : "border-veg"
       }`}
       title={titleCase(category)}
     >
-      <span className={`size-1.5 rounded-full ${isNonVeg ? "bg-danger" : "bg-brand"}`} />
+      <span className={`size-1.5 rounded-full ${isNonVeg ? "bg-danger" : "bg-veg"}`} />
     </span>
   );
 }

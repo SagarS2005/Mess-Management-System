@@ -60,7 +60,7 @@ function BillCard() {
         name: "SmartMess",
         description: `Mess bill, ${MONTHS[b.month - 1]} ${b.year}`,
         prefill: { name: user.name, email: user.email },
-        theme: { color: "#0f766e" },
+        theme: { color: "#c2410c" },
         handler: (r) => verify({ billId: b.id, ...r })
       }).open();
     } catch (err) {

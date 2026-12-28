@@ -17,7 +17,7 @@ export function Button({ variant = "primary", busy = false, className, children,
     <button
       type="button"
       className={cx(
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
         VARIANTS[variant],
         className
       )}
@@ -55,9 +55,9 @@ export function Card({ title, description, action, className, children }) {
 
 export function PageHeader({ title, description, children }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
       <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold tracking-[-0.025em] sm:text-[1.875rem] sm:leading-tight">{title}</h1>
+        <h1 className="font-display text-3xl font-bold tracking-[-0.025em] sm:text-[2.1rem] sm:leading-tight">{title}</h1>
         {description && <p className="mt-1.5 max-w-[65ch] text-sm text-muted">{description}</p>}
       </div>
       {children}
@@ -78,7 +78,9 @@ export function Field({ label, hint, className, children }) {
 }
 
 const TONES = {
-  good: "bg-brand-soft text-brand-ink",
+  good: "bg-accent-soft text-accent-ink",
+  info: "bg-accent-soft text-accent-ink",
+  brand: "bg-brand-soft text-brand-ink",
   warn: "bg-warn-soft text-warn-ink",
   bad: "bg-danger-soft text-danger",
   neutral: "bg-subtle text-muted"
@@ -121,7 +123,7 @@ export function Stat({ label, value, note, icon: Icon }) {
           </span>
         )}
       </div>
-      <p className="mt-2 text-2xl font-extrabold tracking-[-0.02em] tabular-nums sm:text-3xl">{value ?? "–"}</p>
+      <p className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] tabular-nums sm:text-3xl">{value ?? "–"}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -132,7 +134,7 @@ export function Segmented({ label, options, value, onChange }) {
     <div
       role="group"
       aria-label={label}
-      className="inline-flex max-w-full overflow-x-auto rounded-xl border border-line bg-subtle p-1"
+      className="inline-flex max-w-full overflow-x-auto rounded-lg border border-line bg-subtle p-1"
     >
       {options.map((o) => (
         <button
@@ -141,8 +143,8 @@ export function Segmented({ label, options, value, onChange }) {
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
           className={cx(
-            "min-h-9 rounded-lg px-3.5 text-sm font-semibold whitespace-nowrap transition-all",
-            value === o.id ? "bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
+            "min-h-9 rounded-md px-3.5 text-sm font-semibold whitespace-nowrap transition-all",
+            value === o.id ? "bg-nav-bg text-nav-ink shadow-xs" : "text-muted hover:text-ink"
           )}
         >
           {o.label}

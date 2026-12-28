@@ -2,58 +2,105 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens: components use these names, so light/dark is decided in one place. */
+/*
+ * SmartMess Visual System — "Copper & Indigo Canteen"
+ * Inspired by modern university dining halls, steel thali & copper cookware,
+ * slate menu boards, and warm saffron spice highlights.
+ */
 :root {
   color-scheme: light;
-  --bg: #f2f5f3;
+  --bg: #f6f6f9;
   --surface: #ffffff;
-  --subtle: #e8eeeb;
-  --line: #d4ddd9;
-  --field: #83948f;
-  --ink: #10201d;
-  --muted: #4a5d59;
-  --brand: #0f766e;
-  --brand-hover: #0b5d56;
+  --subtle: #eceef4;
+  --line: #d6dae6;
+  --field: #838ca6;
+  --ink: #14192b;
+  --muted: #4b546c;
+
+  /* Primary: Tandoori Copper / Burnt Orange */
+  --brand: #c2410c;
+  --brand-hover: #9a3412;
   --on-brand: #ffffff;
-  --brand-soft: #dff2ee;
-  --brand-ink: #0a544d;
-  --warn-soft: #fef2d6;
-  --warn-ink: #854d0e;
-  --warn-border: #e7c67e;
-  --danger: #b91c1c;
-  --danger-soft: #fdecec;
-  --chart-used: #0f766e;
-  --chart-waste: #d97706;
-  --shadow-card: 0 1px 2px rgb(16 32 29 / 0.04), 0 6px 18px -6px rgb(16 32 29 / 0.06);
-  --shadow-dialog: 0 24px 60px -16px rgb(16 32 29 / 0.28), 0 4px 14px rgb(16 32 29 / 0.08);
+  --brand-soft: #ffedd5;
+  --brand-ink: #9a3412;
+
+  /* Secondary: Dining Hall Cobalt */
+  --accent: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --accent-ink: #1e40af;
+
+  /* Signature Midnight Indigo navigation rail (also used in light mode) */
+  --nav-bg: #14192b;
+  --nav-surface: #1e253e;
+  --nav-line: #2a3352;
+  --nav-ink: #f4f6fb;
+  --nav-muted: #9da6bf;
+
+  /* Saffron highlight for Chef's pick / Special menu */
+  --warn-soft: #fef3c7;
+  --warn-ink: #92400e;
+  --warn-border: #eab308;
+
+  /* Crimson danger (distinct from orange brand) */
+  --danger: #be123c;
+  --danger-soft: #ffe4e6;
+
+  /* Authentic Indian food dietary indicator only */
+  --veg: #15803d;
+
+  /* Data viz */
+  --chart-used: #1d4ed8;
+  --chart-waste: #ea580c;
+
+  --shadow-card: 0 1px 2px rgb(20 25 43 / 0.05), 0 8px 20px -10px rgb(20 25 43 / 0.08);
+  --shadow-dialog: 0 28px 64px -16px rgb(12 16 28 / 0.36), 0 4px 16px rgb(12 16 28 / 0.12);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .dark {
   color-scheme: dark;
-  --bg: #0b1210;
-  --surface: #121c1a;
-  --subtle: #192623;
-  --line: #253632;
-  --field: #5e736e;
-  --ink: #ecf2f0;
-  --muted: #98ada8;
-  --brand: #2dd4bf;
-  --brand-hover: #5eead4;
-  --on-brand: #04201c;
-  --brand-soft: #103832;
-  --brand-ink: #7ee8da;
-  --warn-soft: #362709;
-  --warn-ink: #fcd34d;
-  --warn-border: #664a12;
-  --danger: #f87171;
-  --danger-soft: #3a1717;
-  --chart-used: #2dd4bf;
-  --chart-waste: #f59e0b;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.28), 0 8px 22px -6px rgb(0 0 0 / 0.3);
-  --shadow-dialog: 0 28px 64px -16px rgb(0 0 0 / 0.65), 0 4px 16px rgb(0 0 0 / 0.35);
+  --bg: #0c101c;
+  --surface: #141a2b;
+  --subtle: #1c243b;
+  --line: #2a3450;
+  --field: #5c6888;
+  --ink: #f1f4fa;
+  --muted: #9aa4bf;
+
+  --brand: #fb923c;
+  --brand-hover: #fdba74;
+  --on-brand: #1b0c04;
+  --brand-soft: #3a1d0c;
+  --brand-ink: #fdba74;
+
+  --accent: #60a5fa;
+  --accent-soft: #172a4f;
+  --accent-ink: #93c5fd;
+
+  --nav-bg: #090c16;
+  --nav-surface: #141a2b;
+  --nav-line: #1f273d;
+  --nav-ink: #f1f4fa;
+  --nav-muted: #8d98b5;
+
+  --warn-soft: #352708;
+  --warn-ink: #fde047;
+  --warn-border: #856013;
+
+  --danger: #fb7185;
+  --danger-soft: #3b121d;
+
+  --veg: #4ade80;
+
+  --chart-used: #60a5fa;
+  --chart-waste: #fb923c;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.32), 0 10px 24px -10px rgb(0 0 0 / 0.42);
+  --shadow-dialog: 0 32px 72px -16px rgb(0 0 0 / 0.7), 0 4px 18px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
+  --font-display: "Outfit", "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -67,11 +114,20 @@
   --color-on-brand: var(--on-brand);
   --color-brand-soft: var(--brand-soft);
   --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-nav-bg: var(--nav-bg);
+  --color-nav-surface: var(--nav-surface);
+  --color-nav-line: var(--nav-line);
+  --color-nav-ink: var(--nav-ink);
+  --color-nav-muted: var(--nav-muted);
   --color-warn-soft: var(--warn-soft);
   --color-warn-ink: var(--warn-ink);
   --color-warn-border: var(--warn-border);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-veg: var(--veg);
 }
 
 @layer base {
@@ -84,6 +140,7 @@
     caret-color: var(--brand);
   }
   h1, h2, h3 {
+    font-family: var(--font-display);
     text-wrap: balance;
   }
   ::selection {
@@ -103,8 +160,8 @@
     animation: dialog-in 220ms var(--ease-out-expo);
   }
   dialog::backdrop {
-    background: rgb(10 18 16 / 0.56);
-    backdrop-filter: blur(3px);
+    background: rgb(12 16 28 / 0.6);
+    backdrop-filter: blur(4px);
   }
 }
 
@@ -120,7 +177,7 @@
 
 @layer components {
   .input {
-    @apply min-h-11 w-full rounded-xl border border-field/60 bg-surface px-3.5 py-2 text-base text-ink placeholder:text-muted/80 transition-colors focus:border-brand sm:text-sm;
+    @apply min-h-11 w-full rounded-lg border border-field/65 bg-surface px-3.5 py-2 text-base text-ink placeholder:text-muted/75 transition-colors focus:border-brand sm:text-sm;
   }
   .toast-enter {
     animation: toast-in 200ms var(--ease-out-expo);
